@@ -116,23 +116,24 @@ library.project.json:	$(SOURCES)	./Packages
 %.rbxl: %.project.json $(SOURCES) | PackagesTypes DevPackagesTypes
 	rojo build $< --output $@
 
-TESTS_PROJECTS_DIR = tests/rojo-projects
+ROJO_PROJECTS_PREFIX = rojo-projects
+TESTS_PROJECTS_DIR = tests/$(ROJO_PROJECTS_PREFIX)
 ALL_TESTS_PROJECT_FILES = $(shell ls $(TESTS_PROJECTS_DIR))
 ALL_TESTS =	$(ALL_TESTS_PROJECT_FILES:.project.json=.rbxl)
 
 .SECONDARY: $(ALL_TESTS)
 ### rebuild add tests
-tests:
-	$(MAKE) "ROJO_PROJECTS_PREFIX=$(TESTS_PROJECTS_DIR)" $(ALL_TESTS)
+tests:$(ALL_TESTS)
 
 ### projects define
 
-
-ROJO_PROJECTS_PREFIX ?= rojo-projects
 %.project.json: $(ROJO_PROJECTS_PREFIX)/%.project.json
 	$(CP) $< $@
 
-pre-sourcemap: defaultTests.project.json
+%.project.json: $(TESTS_PROJECTS_DIR)/%.project.json
+	$(CP) $< $@
+
+pre-sourcemap: defaultTests.project.json ./Packages ./DevPackages
 	rojo sourcemap $< -o sourcemap.json
 
 GENERATE_SOURCEMAP ?= defaultTests
