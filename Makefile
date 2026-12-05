@@ -113,7 +113,7 @@ library.project.json:	$(SOURCES)	./Packages
 
 ## RBXL
 
-%.rbxl: %.project.json | PackagesTypes DevPackagesTypes
+%.rbxl: %.project.json $(SOURCES) | PackagesTypes DevPackagesTypes
 	rojo build $< --output $@
 
 TESTS_PROJECTS_DIR = tests/rojo-projects
