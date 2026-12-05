@@ -12,8 +12,6 @@ RBXM_BUILD = $(LIBNAME)lib.rbxm
 
 ROJO_PROJECTS = rojo-projects
 
-GENERATE_SOURCEMAP = defaultTests
-FULL_GENERATE_SOURCEMAP = $(ROJO_PROJECTS)/$(GENERATE_SOURCEMAP).project.json
 
 SOURCES =	src/init.lua				\
 			src/BaseCharacter.lua		\
@@ -115,54 +113,36 @@ library.project.json:	$(SOURCES)	./Packages
 
 ## RBXL
 
-%.rbxl:	%.project.json	$(TEST_SOURCES)
-	rojo build $*.project.json --output $@
+%.rbxl: %.project.json | PackagesTypes DevPackagesTypes
+	rojo build $< --output $@
 
-ALL_TESTS =	demo.rbxl	\
-			TestMovableObjects.rbxl	\
-			testCalc.rbxl	\
-			testPhysic.rbxl	\
-			audio.rbxl	\
-			multi-games.rbxl
+TESTS_PROJECTS_DIR = tests/rojo-projects
+ALL_TESTS_PROJECT_FILES = $(shell ls $(TESTS_PROJECTS_DIR))
+ALL_TESTS =	$(ALL_TESTS_PROJECT_FILES:.project.json=.rbxl)
 
+.SECONDARY: $(ALL_TESTS)
 ### rebuild add tests
-tests: $(ALL_TESTS)
+tests:
+	$(MAKE) "ROJO_PROJECTS_PREFIX=$(TESTS_PROJECTS_DIR)" $(ALL_TESTS)
 
 ### projects define
 
-demo.project.json:	$(ROJO_PROJECTS)/demo.project.json	$(SOURCES)	tests/demo/test.client.luau	./Packages	./DevPackages
-	make "GENERATE_SOURCEMAP=demo" $@
 
-TestMovableObjects.project.json:	$(ROJO_PROJECTS)/TestMovableObjects.project.json	$(SOURCES)	tests/TestMovableObjects/test.client.luau	./Packages
-	make "GENERATE_SOURCEMAP=TestMovableObjects" $@
-
-testCalc.project.json:	$(ROJO_PROJECTS)/testCalc.project.json	$(SOURCES)	tests/testCalc/tests.client.luau	./Packages
-	make "GENERATE_SOURCEMAP=testCalc" $@
-
-testPhysic.project.json:	$(ROJO_PROJECTS)/testPhysic.project.json	tests/testPhysic/test.client.luau	$(SOURCES)	./Packages
-	make "GENERATE_SOURCEMAP=testPhysic" $@
-
-audio.project.json: 	$(ROJO_PROJECTS)/audio.project.json	tests/audio/test.client.luau	$(SOURCES)	./Packages
-	make "GENERATE_SOURCEMAP=audio" $@
-
-multi-games.project.json: 	$(ROJO_PROJECTS)/multi-games.project.json	tests/multi-games/left.client.luau tests/multi-games/right.client.luau	$(SOURCES)	./Packages
-	make "GENERATE_SOURCEMAP=multi-games" $@
-
-defaultTests.project.json:	./Packages	./DevPackages
-
-$(GENERATE_SOURCEMAP).project.json:	$(FULL_GENERATE_SOURCEMAP)
+ROJO_PROJECTS_PREFIX ?= rojo-projects
+%.project.json: $(ROJO_PROJECTS_PREFIX)/%.project.json
 	$(CP) $< $@
 
+pre-sourcemap: defaultTests.project.json
+	rojo sourcemap $< -o sourcemap.json
 
-pre-sourcemap:
-	$(CP) $(ROJO_PROJECTS)/defaultTests.project.json defaultTests.project.json
-	rojo sourcemap defaultTests.project.json -o sourcemap.json
-
+GENERATE_SOURCEMAP ?= defaultTests
 sourcemap.json:	$(GENERATE_SOURCEMAP).project.json PackagesTypes DevPackagesTypes
 	rojo sourcemap $< -o $@
 
 # for manual run
-sourcemap:	clean-sourcemap	sourcemap.json
+sourcemap:	
+	$(MAKE) clean-sourcemap
+	$(MAKE) sourcemap.json
 
 KEY=
 publish-demo: demo.rbxl
@@ -171,6 +151,14 @@ publish-demo: demo.rbxl
           --header 'Content-Type: application/octet-stream' \
           --data-binary demo.rbxl
 
+
+CLEAN_TARGETS = \
+	clean-sourcemap	\
+	clean-rbxm	\
+	clean-tests	\
+	clean-build	\
+	clean-package	\
+	clean-packages
 
 clean-sourcemap:
 	$(RM) *.json
@@ -187,14 +175,14 @@ clean-build:
 clean-package:
 	$(RM) $(PACKAGE_NAME) 
 
-clean:	clean-tests	clean-build	clean-rbxm	clean-package	clean-sourcemap
+clean-packages:
+	$(RM) ./Packages ./DevPackages
+
+clean:	$(CLEAN_TARGETS)
 
 
 .PHONY:	clean	\
-		clean-sourcemap	\
-		clean-rbxm	\
-		clean-build	\
-		clean-package	\
+		$(CLEAN_TARGETS)	\
 		pre-sourcemap	\
 		PackagesTypes	\
 		DevPackagesTypes	\
@@ -203,6 +191,3 @@ clean:	clean-tests	clean-build	clean-rbxm	clean-package	clean-sourcemap
 		tests	\
 		lint	\
 		MV_SOURCES	\
-		
-	
-.NOTPARALLEL: ./Packages ./DevPackages
