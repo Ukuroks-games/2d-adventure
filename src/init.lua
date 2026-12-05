@@ -30,7 +30,7 @@ local lib = {
 	AudioEmitter = AudioEmitter,
 	AudioListener = AudioListener,
 	Animation = Animation,
-	Calc = Calc
+	Calc = Calc,
 }
 
 export type Game = Game.Game

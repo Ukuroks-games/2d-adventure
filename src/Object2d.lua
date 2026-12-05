@@ -82,7 +82,6 @@ function Object2d.SetSize(self: Object2d, size: Vector3)
 	physicObject.SetSize(self, size)
 end
 
-
 --[=[
 	Constructor
 ]=]

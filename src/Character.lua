@@ -21,7 +21,7 @@ local Character2d = setmetatable({}, {
 
 export type Character2dStruct = {
 	MoveStopConnection: RBXScriptConnection?,
-} & AnimatedObject.AnimatedObjectStruct & BaseCharacter.BaseCharacter2dStruct
+} & AnimatedObject.AnimatedObject & BaseCharacter.BaseCharacter2dStruct
 
 --[[
 	Character with animations

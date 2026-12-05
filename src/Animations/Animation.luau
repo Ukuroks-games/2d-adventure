@@ -21,7 +21,6 @@ export type Animation = typeof(setmetatable(
 	{ __index = Animation }
 ))
 
-
 --[=[
 	@method Stop
 	@within Animation
@@ -50,8 +49,8 @@ end
 function Animation.Clone(self: Animation): Animation
 	return setmetatable({
 		gif = self.gif:Clone(),
-		audio = self.audio:Clone()
-	}, {__index = Animation})
+		audio = self.audio:Clone(),
+	}, { __index = Animation })
 end
 
 --[=[

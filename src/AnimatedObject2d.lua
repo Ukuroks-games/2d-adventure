@@ -46,14 +46,14 @@ function AnimatedObject2d.Clone(self: AnimatedObject2d): AnimatedObject2d
 		__index = AnimatedObject2d,
 	})
 
-	return copy
+	return copy :: AnimatedObject2d
 end
-	
+
 --[=[
 	Constructor
 ]=]
 function AnimatedObject2d.new(
-	Animations: AnimationController.Animations
+	Animations: AnimationController.Animations,
 	AnchorPosition: Vector2,
 	Size: Vector3,
 	Image: ExImage.ExImage,
@@ -62,11 +62,19 @@ function AnimatedObject2d.new(
 	CheckTouchedSide: boolean?,
 	anchored: boolean?
 ): AnimatedObject2d
-	local self = Object2d.new(AnchorPosition, Size, Image, isButton, canCollide, CheckTouchedSide, anchored)
+	local self = Object2d.new(
+		AnchorPosition,
+		Size,
+		Image,
+		isButton,
+		canCollide,
+		CheckTouchedSide,
+		anchored
+	)
 
 	stdlib.utility.merge(self, AnimationController.new(Animations, Image))
 
-	setmetatable(self, {
+	setmetatable(self :: AnimatedObject2dStruct, {
 		__index = AnimatedObject2d,
 	})
 

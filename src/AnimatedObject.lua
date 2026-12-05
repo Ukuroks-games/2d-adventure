@@ -1,8 +1,11 @@
+--!strict
+
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local AnimationController = require(
 	ReplicatedStorage.Packages["2d-adventure"].Animations.AnimationController
 )
 local Animation = require(script.Parent.Animations.Animation)
+local ExImage = require(script.Parent.ExImage)
 
 --[=[
 	character animation controller
@@ -52,16 +55,18 @@ export type AnimatedObject =
 	AnimationController.AnimationController
 	& typeof(animatedObject)
 
-local function setup(self: AnimationController): AnimatedObject
-	AnimationController.UpdateParent(self)
+local function setup(
+	self: AnimationController.AnimationController
+): AnimatedObject
+	setmetatable(self, { __index = animatedObject })
 
-	setmetatable(self, { __index = AnimationController })
+	self:UpdateParent()
 
 	return self :: AnimatedObject
 end
 
-function animatedObject.Clone(self: AnimatedObjectStruct): AnimatedObject
-	local copy = self:Clone()
+function animatedObject.Clone(self: AnimatedObject): AnimatedObject
+	local copy = AnimationController.Clone(self)
 
 	local function CheckGroup(name)
 		if not copy.Animations[name] then
@@ -73,7 +78,7 @@ function animatedObject.Clone(self: AnimatedObjectStruct): AnimatedObject
 	CheckGroup("Stay")
 	CheckGroup("IDLE")
 
-	return setup(copy :: AnimatedObjectStruct)
+	return setup(copy)
 end
 
 --[=[
@@ -91,11 +96,7 @@ function animatedObject.new(
 	Animations: Animations,
 	Parent: ExImage.ExImage
 ): AnimatedObject
-	local self: AnimatedObjectStruct = {
-		Animations = Animations,
-		Image = Parent,
-		CurrentAnimation = "IDLE",
-	}
+	local self = AnimationController.new(Animations, Parent)
 
 	return setup(self)
 end

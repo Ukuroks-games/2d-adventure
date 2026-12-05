@@ -246,8 +246,11 @@ function Control.Start(self: Control)
 			function(InputObject: InputObject, a1: boolean)
 				if Players.LocalPlayer.Character then
 					if
-						(Players.LocalPlayer.Character:WaitForChild("Humanoid") :: Humanoid).MoveDirection
-						~= Vector3.new()
+						(
+							Players.LocalPlayer.Character:WaitForChild(
+								"Humanoid"
+							) :: Humanoid
+						).MoveDirection ~= Vector3.new()
 					then
 						GamepadThumbStick1.Value = PlayerModule:GetControls()
 							:GetMoveVector()
@@ -259,7 +262,6 @@ function Control.Start(self: Control)
 			end,
 			{
 				Enum.KeyCode.Thumbstick1,
-				Enum.KeyCode.Unknown,
 			}
 		)
 
