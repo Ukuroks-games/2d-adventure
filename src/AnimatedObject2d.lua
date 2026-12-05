@@ -14,7 +14,7 @@ local Object2d = require(script.Parent.Object2d)
 
 	inherited from PhysicObject.
 
-	@class Object2d
+	@class AnimatedObject2d
 ]=]
 local AnimatedObject2d = setmetatable({}, {
 	__index = function(self, key)
@@ -51,6 +51,8 @@ end
 
 --[=[
 	Constructor
+
+	@within AnimatedObject2d
 ]=]
 function AnimatedObject2d.new(
 	Animations: AnimationController.Animations,

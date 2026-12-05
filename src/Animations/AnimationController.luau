@@ -221,8 +221,8 @@ function AnimationController.Clone(
 			for i, group in pairs(self.Animations) do
 				t[i] = (function()
 					local g = {}
-					for i, v in pairs(group) do
-						g[i] = v:Clone()
+					for j, v in pairs(group) do
+						g[j] = v:Clone()
 					end
 				end)()
 			end

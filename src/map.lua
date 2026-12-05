@@ -13,7 +13,6 @@ local physic = require(script.Parent.physic)
 local physicObject = require(script.Parent.physicObject)
 local player2d = require(script.Parent.player)
 local PhysicController = require(script.Parent.PhysicController)
-local player = require(script.Parent.player)
 
 --[=[
 	Map class

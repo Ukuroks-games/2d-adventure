@@ -11,8 +11,6 @@ local ExImage = require(script.Parent.ExImage)
 	character animation controller
 
 	@class AnimatedObject
-
-	@external Gif https://ukuroks-games.github.io/giflib/api/gif
 ]=]
 local animatedObject = setmetatable({}, { __index = AnimationController })
 
