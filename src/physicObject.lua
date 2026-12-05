@@ -390,7 +390,8 @@ end
 function physicObject.GetCoordinates(self: PhysicObject): Vector2
 	if self.background then
 		return Calc.ReturnPosition(
-			self.Image.ImageInstance.AbsolutePosition - self.background.ImageInstance.AbsolutePosition,
+			self.Image.ImageInstance.AbsolutePosition
+				- self.background.ImageInstance.AbsolutePosition,
 			self.background
 		)
 	else -- без фона не получится посчитать
@@ -409,7 +410,8 @@ end
 function physicObject.GetCenterCoordinates(self: PhysicObject): Vector2
 	if self.background then
 		return Calc.ReturnPosition(
-			self.physicImage.AbsolutePosition - (self.physicImage.AbsoluteSize / Vector2.new(2,2)),
+			self.physicImage.AbsolutePosition
+				- (self.physicImage.AbsoluteSize / Vector2.new(2, 2)),
 			self.background
 		)
 	else -- без фона не получится посчитать
@@ -564,7 +566,7 @@ local function setup(self): PhysicObject
 
 	ObjectsRegistry[self.ID] = self
 
-	self.Touched:Connect(function (obj)
+	self.Touched:Connect(function(obj)
 		physicObject.Collide(self, obj)
 	end)
 

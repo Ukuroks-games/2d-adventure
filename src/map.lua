@@ -13,7 +13,6 @@ local physic = require(script.Parent.physic)
 local physicObject = require(script.Parent.physicObject)
 local player2d = require(script.Parent.player)
 local PhysicController = require(script.Parent.PhysicController)
-local player = require(script.Parent.player)
 
 --[=[
 	Map class
@@ -112,7 +111,7 @@ function map.SetPlayerPosition(
 	player: player2d.Player2d,
 	pos: Vector2
 )
-	self.Image.ImageInstance.Position = UDim2.fromScale(0,0)
+	self.Image.ImageInstance.Position = UDim2.fromScale(0, 0)
 	local p = map.CalcPlayerPosition(self, player, pos)
 	print("get", Calc.ReturnPosition(p, self.Image), "from", pos)
 	self.Image.ImageInstance.Position = UDim2.fromOffset(p.X, p.Y)
@@ -145,7 +144,6 @@ function map.Init(self: Map, Player: player2d.Player2d, GameFrame: Frame)
 	end
 
 	CalcPositions() -- первоначальный расчет
-
 
 	self:SetPlayerPosition(Player, self.StartPosition or Vector2.new(0, 0))
 

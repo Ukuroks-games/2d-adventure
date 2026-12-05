@@ -1,5 +1,8 @@
 {
 	"name": "all tests",
+	"globIgnorePaths": [
+		"tests/rojo-projects"
+	],
 	"tree": {
 		"$className": "DataModel",
 		"ReplicatedStorage": {

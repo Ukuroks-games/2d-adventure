@@ -19,7 +19,7 @@ type AnimationsGroupDefault = { [string]: Animation.Animation }
 	@within AnimatedObject
 ]=]
 export type Animations = {
-	[string]: AnimationsGroupDefault
+	[string]: AnimationsGroupDefault,
 }
 
 export type AnimationControllerStruct = {
@@ -78,7 +78,7 @@ function AnimationController.GetAnimation(
 	self: AnimationController,
 	animationName: string
 ): Animation.Animation?
-	local g = self.Animations[animationName:sub(1, 4)] :: Animations
+	local g = self.Animations[animationName:sub(1, 4)]
 
 	if g then
 		return g[animationName:sub(5)]
@@ -183,7 +183,10 @@ end
 	@method SetZIndex
 	@within AnimationController
 ]=]
-function AnimationController.SetZIndex(self: AnimationController, ZIndex: number)
+function AnimationController.SetZIndex(
+	self: AnimationController,
+	ZIndex: number
+)
 	for _, group: AnimationsGroupDefault in pairs(self.Animations) do
 		for _, animation in pairs(group) do
 			animation.gif:SetZIndex(ZIndex)
@@ -191,7 +194,9 @@ function AnimationController.SetZIndex(self: AnimationController, ZIndex: number
 	end
 end
 
-function AnimationController.UpdateParent(self: AnimationController | AnimationControllerStruct)
+function AnimationController.UpdateParent(
+	self: AnimationController | AnimationControllerStruct
+)
 	for _, g: AnimationsGroupDefault in pairs(self.Animations) do
 		for _, a in pairs(g) do
 			a.gif:SetParent(self.Image.ImageInstance)
@@ -201,28 +206,30 @@ end
 
 local function setup(self: AnimationControllerStruct): AnimationController
 	AnimationController.UpdateParent(self)
-	
+
 	setmetatable(self, { __index = AnimationController })
 
 	return self :: AnimationController
 end
 
-function AnimationController.Clone(self: AnimationController): AnimationController
+function AnimationController.Clone(
+	self: AnimationController
+): AnimationController
 	local copy = {
 		Animations = (function()
 			local t = {}
 			for i, group in pairs(self.Animations) do
 				t[i] = (function()
 					local g = {}
-					for i, v in pairs(group) do
-						g[i] = v:Clone()
+					for j, v in pairs(group) do
+						g[j] = v:Clone()
 					end
 				end)()
 			end
 			return t
 		end)(),
 		Image = self.Image,
-		CurrentAnimation = self.CurrentAnimation
+		CurrentAnimation = self.CurrentAnimation,
 	}
 
 	return setup(copy :: AnimationControllerStruct)

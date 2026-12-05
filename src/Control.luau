@@ -95,82 +95,6 @@ function Control.IDLE(self: Control, name: string?)
 end
 
 --[=[
-	Move up
-
-	@method Up
-	@within Control
-]=]
-function Control.Up(self: Control)
-	self:Move(0, 1)
-end
-
---[=[
-	Move down
-
-	@method Down
-	@within Control
-]=]
-function Control.Down(self: Control)
-	self:Move(0, -1)
-end
-
---[=[
-	Move Left
-
-	@method Left
-	@within Control
-]=]
-function Control.Left(self: Control)
-	self:Move(-1, 0)
-end
-
---[=[
-	Move right
-
-	@method Right
-	@within Control
-]=]
-function Control.Right(self: Control)
-	self:Move(1, 0)
-end
-
---[=[
-	Move left and up
-	@method LeftUp
-	@within Control
-]=]
-function Control.LeftUp(self: Control)
-	self:Move(-1, 1)
-end
-
---[=[
-	Move left and down
-	@method LeftDown
-	@within Control
-]=]
-function Control.LeftDown(self: Control)
-	self:Move(-1, -1)
-end
-
---[=[
-	Move right and up
-	@method RightUp
-	@within Control
-]=]
-function Control.RightUp(self: Control)
-	self:Move(1, 1)
-end
-
---[=[
-	Move right and down
-	@method RightDown
-	@within Control
-]=]
-function Control.RightDown(self: Control)
-	self:Move(1, -1)
-end
-
---[=[
 	Move player. Working like joystick input: if `X` > 0 moving right else move left and if `X`=0 not move by `X` axis. Same with `Y`.
 
 	@param X number	-- x axis
@@ -246,8 +170,11 @@ function Control.Start(self: Control)
 			function(InputObject: InputObject, a1: boolean)
 				if Players.LocalPlayer.Character then
 					if
-						(Players.LocalPlayer.Character:WaitForChild("Humanoid") :: Humanoid).MoveDirection
-						~= Vector3.new()
+						(
+							Players.LocalPlayer.Character:WaitForChild(
+								"Humanoid"
+							) :: Humanoid
+						).MoveDirection ~= Vector3.new()
 					then
 						GamepadThumbStick1.Value = PlayerModule:GetControls()
 							:GetMoveVector()
@@ -259,7 +186,6 @@ function Control.Start(self: Control)
 			end,
 			{
 				Enum.KeyCode.Thumbstick1,
-				Enum.KeyCode.Unknown,
 			}
 		)
 
@@ -270,43 +196,9 @@ function Control.Start(self: Control)
 			and self.DestroyableObjects.Left
 			and self.DestroyableObjects.Gamepad
 		then
-			local function Move(_self: Control, XPos: number?, YPos: number?)
+			local function Move(XPos: number, YPos: number)
 				self.CollideSteppedEvent:Fire()
-				if
-					self.DestroyableObjects.Up.State.Value
-					and self.DestroyableObjects.Right.State.Value
-				then --	Right Up
-					Control.RightUp(_self)
-				elseif
-					self.DestroyableObjects.Down.State.Value
-					and self.DestroyableObjects.Right.State.Value
-				then -- Right Down
-					Control.RightDown(_self)
-				elseif
-					self.DestroyableObjects.Down.State.Value
-					and self.DestroyableObjects.Left.State.Value
-				then --	Left Down
-					Control.LeftDown(_self)
-				elseif
-					self.DestroyableObjects.Up.State.Value
-					and self.DestroyableObjects.Left.State.Value
-				then --	Left Up
-					Control.LeftUp(_self)
-				elseif self.DestroyableObjects.Up.State.Value then --	Up
-					Control.Up(_self)
-				elseif self.DestroyableObjects.Down.State.Value then --	Down
-					Control.Down(_self)
-				elseif self.DestroyableObjects.Left.State.Value then --	Left
-					Control.Left(_self)
-				elseif self.DestroyableObjects.Right.State.Value then --	Right
-					Control.Right(_self)
-				elseif YPos and XPos then
-					Control.Move(_self, XPos, YPos)
-				else
-					warn(
-						"No key pressed and positions of X and Y are not indicated"
-					)
-				end
+				self:Move(XPos, YPos)
 			end
 
 			stdlib.events
@@ -317,12 +209,22 @@ function Control.Start(self: Control)
 					self.DestroyableObjects.Left.Called,
 				}).Event
 				:Connect(function(_: any)
-					Move(self)
+					local YPos = (
+						self.DestroyableObjects.Down.State.Value and -1 or 0
+					)
+						+ (self.DestroyableObjects.Up.State.Value and 1 or 0)
+
+					local XPos = (
+						self.DestroyableObjects.Left.State.Value and -1 or 0
+					)
+						+ (self.DestroyableObjects.Right.State.Value and 1 or 0)
+
+					print("Move", XPos, YPos)
+					Move(XPos, YPos)
 				end)
 
 			self.DestroyableObjects.Gamepad.Called:Connect(function(_: any)
 				Move(
-					self,
 					GamepadThumbStick1.Value.X,
 					-GamepadThumbStick1.Value.Z
 				)

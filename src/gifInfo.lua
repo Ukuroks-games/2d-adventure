@@ -21,7 +21,7 @@ function gifInfo.new(
 	frames,
 	loopAnimation: boolean?,
 	showFirstFrameBeforeStart: boolean?,
-	mode: number?,
+	mode: ("0" | "1")?,
 	resampleMode: Enum.ResamplerMode?,
 	BackgroundTransparency: number?
 ): Func
@@ -33,7 +33,7 @@ function gifInfo.new(
 			showFirstFrameBeforeStart,
 			mode
 		)
-		
+
 		gif:SetBackgroundTransparency(BackgroundTransparency or 1)
 
 		if resampleMode then
