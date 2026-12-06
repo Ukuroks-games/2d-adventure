@@ -10,10 +10,8 @@ local InputLib = require(ReplicatedStorage.Packages.InputLib)
 local adventure2d = require(ReplicatedStorage.Packages["2d-adventure"])
 
 local Game = adventure2d.Game
-local Object2d = adventure2d.Object2d
 local camera2d = adventure2d.Camera2d
 local map = adventure2d.Map
-local ExImage = adventure2d.ExImage
 
 --adventure2d.config.ShowHitboxes = true
 
@@ -46,7 +44,6 @@ local entrance = map.fromExits(
 )
 
 local shee = entrance.Objects["shee"] or error("Not found")
-local changeMap = entrance.Objects["shee door"] or error("Not found")
 
 local sheeApartmentAsset = GameFrame:WaitForChild("SheeApartment")
 local sheeApartment = map.fromExits(
@@ -55,27 +52,27 @@ local sheeApartment = map.fromExits(
 	cam
 )
 
-local ChangeBack2 = sheeApartment.Objects["Exit"] or error("Not found")
-
-print(entrance, sheeApartment)
-
 local _game = Game.new(GameFrame, player, entrance)
 
 _game:Loading().Done:Wait()
 
 _game:Start()
 
-changeMap.Touched:Connect(function(obj: adventure2d.PhysicObject)
-	if obj.ID == player.ID then
-		_game:SetMap(sheeApartment)
+local _ = (entrance.Objects["shee door"] or error("Not found")).Touched:Connect(
+	function(obj: adventure2d.PhysicObject)
+		if obj.ID == player.ID then
+			_game:SetMap(sheeApartment)
+		end
 	end
-end)
+)
 
-ChangeBack2.Touched:Connect(function(obj: adventure2d.PhysicObject)
-	if obj.ID == player.ID then
-		_game:SetMap(entrance)
+local _ = (sheeApartment.Objects["Exit"] or error("Not found")).Touched:Connect(
+	function(obj: adventure2d.PhysicObject)
+		if obj.ID == player.ID then
+			_game:SetMap(entrance)
+		end
 	end
-end)
+)
 
 local faceId: string = "rbxassetid://117978347308606"
 local d = dialoglib.dialog.new(DialogFrame, {

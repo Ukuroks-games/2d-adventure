@@ -42,10 +42,10 @@
 						}
 					},
 					"Entrace": {
-						"$path": "tests/demo/entrace.rbxm"
+						"$path": "tests/assets/entrace.rbxm"
 					},
 					"SheeApartment": {
-						"$path": "tests/demo/SheeApartment.rbxm"
+						"$path": "tests/assets/SheeApartment.rbxm"
 					}
 				},
 				"Dialog": {
