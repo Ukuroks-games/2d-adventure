@@ -32,22 +32,20 @@ export type Object2d =
 
 ]]
 function Object2d.CalcSize(self: Object2d): Vector3
-	if self.background then
-		return Calc.CalcSize(self.Size, self.background)
-	else
-		error("self.background = nil")
-	end
+	return Calc.CalcSize(
+		self.Size,
+		self.background :: ExImage.ExImage or error("self.background = nil")
+	)
 end
 
 --[[
 
 ]]
 function Object2d.CalcPosition(self: Object2d): Vector2
-	if self.background then
-		return Calc.CalcPosition(self.AnchorPosition, self.background)
-	else
-		error("self.background = nil")
-	end
+	return Calc.CalcPosition(
+		self.AnchorPosition,
+		self.background :: ExImage.ExImage or error("self.background = nil")
+	)
 end
 
 --[[
@@ -76,19 +74,28 @@ end
 
 ]]
 function Object2d.SetSize(self: Object2d, size: Vector3)
-	if self.background then
-		self.Size = Calc.ReturnSize(size, self.background)
-	end
+	self.Size = Calc.ReturnSize(
+		size,
+		self.background :: ExImage.ExImage or error("self.background = nil")
+	)
 	physicObject.SetSize(self, size)
 end
 
-local function setup(self: physicObject.PhysicObject & Object2dStruct, Size: Vector3, AnchorPosition: Vector2?): Object2d
+local function setup(
+	self: physicObject.PhysicObject & Object2dStruct,
+	Size: Vector3?,
+	AnchorPosition: Vector2?
+): Object2d
 	setmetatable(self, {
 		__index = Object2d,
 	})
 
 	self.AnchorPosition = AnchorPosition or self:GetCoordinates()
-	self.Size = Size or self:GetSize()
+	self.Size = Size
+		or Calc.ReturnSize(
+			physicObject.CalcSize(self),
+			self.background :: ExImage.ExImage or error("self.background = nil")
+		)
 
 	self.Image.ImageInstance.BackgroundTransparency = 1
 
@@ -97,7 +104,7 @@ end
 
 function Object2d.fromExists(
 	f: Frame,
-	Size: Vector3,
+	Size: Vector3?,
 	AnchorPosition: Vector2?
 ): Object2d
 	local self = physicObject.fromExists(f)

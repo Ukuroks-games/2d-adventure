@@ -39,31 +39,23 @@ Coords.Visible = adventure2d.config.ShowHitboxes
 local cam = camera2d.new(1)
 
 local changeMap = Object2d.fromExists(
-	GameFrame:WaitForChild("Entrace"):WaitForChild("shee door"),
-	Vector3.new(28, 69, 10)
+	GameFrame:WaitForChild("Entrace"):WaitForChild("shee door")
 )
 
-local shee = Object2d.fromExists(
-
-	GameFrame:WaitForChild("Entrace"):WaitForChild("shee"),
-	Vector3.new(24, 50, 8)
-)
+local shee =
+	Object2d.fromExists(GameFrame:WaitForChild("Entrace"):WaitForChild("shee"))
 
 local ChangeBack2 = adventure2d.Object2d.fromExists(
-	GameFrame:WaitForChild("SheeApartment"):WaitForChild("Exit"),
-	Vector3.new(65, 50, 50)
+	GameFrame:WaitForChild("SheeApartment"):WaitForChild("Exit")
 )
 
 local map1 = map.new(Vector2.new(1, 1), cam, "114575775575709", {
-	Object2d.new( -- door
-		Vector2.new(157, 196),
-		Vector3.new(28, 69, 10),
-		ExImage.new("84486373084684")
+	Object2d.fromExists(
+		GameFrame:WaitForChild("Entrace"):WaitForChild("10door")
 	),
 	changeMap,
 	Object2d.fromExists(
-		GameFrame:WaitForChild("Entrace"):WaitForChild("plant"),
-		Vector3.new(20, 33, 12)
+		GameFrame:WaitForChild("Entrace"):WaitForChild("plant")
 	),
 	shee,
 }, Vector2.new(80, 300), Vector3.new(22, 48, 8))

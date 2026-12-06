@@ -186,7 +186,7 @@ end
 function physicObject.CalcSize(self: PhysicObject): Vector3
 	return Vector3.new(
 		self.Image.ImageInstance.AbsoluteSize.X,
-		self.Image.ImageInstance.AbsolutePosition.Y,
+		self.Image.ImageInstance.AbsoluteSize.Y,
 		self.physicImage.AbsoluteSize.Y
 	)
 end
