@@ -46,7 +46,13 @@ end
 local function GetResolution(id: Content, overrideSize: Vector2?): Vector2?
 	if not overrideSize then
 		local s, e = pcall(function(...)
-			return AssetService:CreateEditableImageAsync(id).Size
+			local e= AssetService:CreateEditableImageAsync(id)
+
+			local size = e.Size
+
+			e:Destroy()
+
+			return size
 		end)
 
 		if s then
@@ -74,9 +80,9 @@ end
 local function setup(
 	ImageInstance: ImageLabel | ImageButton,
 	realSize: Vector2?
-)
+): ExImage
 	local self: ExImageStruct = {
-		RealSize = realSize or GetResolution(ImageInstance.ImageContent),
+		RealSize = realSize or (ImageInstance.Image ~= "" and GetResolution(ImageInstance.ImageContent)) or Vector2.new(),
 		ImageInstance = ImageInstance,
 	}
 

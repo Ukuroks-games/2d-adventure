@@ -9,8 +9,7 @@ local physicObject = require(script.Parent.physicObject)
 local PhysicController = {}
 
 export type PhysicControllerStruct = {
-
-	Objects: { [number]: physicObject.PhysicObject },
+	Objects: { [string | number]: physicObject.PhysicObject },
 }
 
 export type PhysicController = typeof(setmetatable(

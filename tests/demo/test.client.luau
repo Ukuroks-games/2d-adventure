@@ -38,33 +38,28 @@ Coords.Visible = adventure2d.config.ShowHitboxes
 
 local cam = camera2d.new(1)
 
-local changeMap = Object2d.fromExists(
-	GameFrame:WaitForChild("Entrace"):WaitForChild("shee door")
+local entranceAsset = GameFrame:WaitForChild("Entrace")
+local entrance = map.fromExits(
+	entranceAsset:IsA("ImageLabel") and entranceAsset or error("aaa"),
+	Vector2.new(1, 1),
+	cam
 )
 
-local shee =
-	Object2d.fromExists(GameFrame:WaitForChild("Entrace"):WaitForChild("shee"))
+local shee = entrance.Objects["shee"] or error("Not found")
+local changeMap = entrance.Objects["shee door"] or error("Not found")
 
-local ChangeBack2 = adventure2d.Object2d.fromExists(
-	GameFrame:WaitForChild("SheeApartment"):WaitForChild("Exit")
+local sheeApartmentAsset = GameFrame:WaitForChild("SheeApartment")
+local sheeApartment = map.fromExits(
+	sheeApartmentAsset:IsA("ImageLabel") and sheeApartmentAsset or error("aaa"),
+	Vector2.new(1, 1),
+	cam
 )
 
-local map1 = map.new(Vector2.new(1, 1), cam, "114575775575709", {
-	Object2d.fromExists(
-		GameFrame:WaitForChild("Entrace"):WaitForChild("10door")
-	),
-	changeMap,
-	Object2d.fromExists(
-		GameFrame:WaitForChild("Entrace"):WaitForChild("plant")
-	),
-	shee,
-}, Vector2.new(80, 300), Vector3.new(22, 48, 8))
+local ChangeBack2 = sheeApartment.Objects["Exit"] or error("Not found")
 
-local map2 = map.new(Vector2.new(1, 1), cam, "113837532573611", {
-	ChangeBack2,
-}, Vector2.new(80, 310))
+print(entrance, sheeApartment)
 
-local _game = Game.new(GameFrame, player, map1)
+local _game = Game.new(GameFrame, player, entrance)
 
 _game:Loading().Done:Wait()
 
@@ -72,13 +67,13 @@ _game:Start()
 
 changeMap.Touched:Connect(function(obj: adventure2d.PhysicObject)
 	if obj.ID == player.ID then
-		_game:SetMap(map2)
+		_game:SetMap(sheeApartment)
 	end
 end)
 
 ChangeBack2.Touched:Connect(function(obj: adventure2d.PhysicObject)
 	if obj.ID == player.ID then
-		_game:SetMap(map1)
+		_game:SetMap(entrance)
 	end
 end)
 
