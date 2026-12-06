@@ -105,11 +105,8 @@ lint:
 	selene src/ tests/
 
 
-$(RBXM_BUILD): library.project.json
+$(RBXM_BUILD): library.project.json $(SOURCES)	PackagesTypes
 	rojo build library.project.json --output $@
-
-library.project.json:	$(SOURCES)	./Packages
-	make "GENERATE_SOURCEMAP=library" $@
 
 ## RBXL
 
