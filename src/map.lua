@@ -39,7 +39,7 @@ export type MapStruct = {
 	Connections: { RBXScriptConnection },
 } & PhysicController.PhysicControllerStruct
 
-export type Map = MapStruct & typeof(map) & PhysicController.PhysicController
+export type Map = typeof(setmetatable({} :: MapStruct, { __index = map }))
 
 --[[
 	Calc position for move Player to position on the map
@@ -90,10 +90,21 @@ function map.GetSetPlayerPosTween(
 	)
 end
 
-function map.AddObject(self: Map, obj: physicObject.PhysicObject)
+function map.AddObject(
+	self: Map,
+	obj: physicObject.PhysicObject,
+	index: string?
+)
 	obj:SetParent(self.Image)
 
-	table.insert(self.Objects, obj)
+	if index then
+		if self.Objects[index] then
+			index = index .. obj.ID
+		end
+		self.Objects[index] = obj
+	else
+		table.insert(self.Objects, obj)
+	end
 end
 
 function map.Destroy(self: Map, Player: player2d.Player2d)
@@ -113,7 +124,7 @@ function map.SetPlayerPosition(
 )
 	self.Image.ImageInstance.Position = UDim2.fromScale(0, 0)
 	local p = map.CalcPlayerPosition(self, player, pos)
-	print("get", Calc.ReturnPosition(p, self.Image), "from", pos)
+
 	self.Image.ImageInstance.Position = UDim2.fromOffset(p.X, p.Y)
 end
 
@@ -190,7 +201,8 @@ function map.CalcZIndexs(self: Map)
 		end
 	)
 
-	for i, v in pairs(self.Objects) do
+	local i = 1
+	for _, v in pairs(self.Objects) do
 		v:SetZIndex(i + 1)
 
 		if v.InFocus then
@@ -266,6 +278,82 @@ function map.Loading(self: Map, Progress: NumberValue)
 	Progress.Value = 1
 end
 
+local function setup(self: MapStruct): Map
+	setmetatable(self, { __index = map })
+
+	return self :: Map
+end
+
+local function tableSetup(
+	ObjectMovementEvent: BindableEvent,
+	Size: Vector2,
+	cam: camera2d.Camera2d,
+	BackgroundImage: ExImage.ExImage,
+	startPosition: Vector2?,
+	playerSize: Vector3?
+): MapStruct
+	local self: MapStruct = {
+		Image = BackgroundImage,
+		Objects = {},
+		cam = cam,
+		ObjectMovement = ObjectMovementEvent.Event,
+		ObjectMovementEvent = ObjectMovementEvent,
+		StartPosition = startPosition or Vector2.new(),
+		PlayerSize = playerSize,
+		Connections = {},
+		PlayerIndex = nil,
+	}
+
+	return self
+end
+
+local function finalSetup(self: Map, Size)
+	self.Image.ImageInstance.Size = UDim2.fromScale(Size.X, Size.Y)
+	self.Image.ImageInstance.ScaleType = Enum.ScaleType.Fit
+end
+
+function map.fromExits(MapInstance: ImageLabel, Size, cam): Map
+	local ObjectMovementEvent = Instance.new("BindableEvent")
+
+	local StartPosition = MapInstance:FindFirstChild("StartPosition")
+
+	local background = ExImage.fromExists(MapInstance)
+
+	local self = setup(
+		tableSetup(
+			ObjectMovementEvent,
+			Size,
+			cam,
+			background,
+			StartPosition
+					and StartPosition:IsA("GuiObject")
+					and Calc.ReturnPosition(
+						StartPosition.AbsolutePosition,
+						background
+					)
+				or nil
+		)
+	)
+
+	for _, instance in pairs(MapInstance:GetChildren()) do
+		local v = instance:IsA("GuiObject") and instance or nil
+
+		if v then
+			local obj = Object2d.fromExists(v)
+			self:AddObject(obj, v.Name)
+		end
+	end
+
+	local startPosition = self.Objects["StartPosition"]
+	if startPosition then
+		startPosition.CanCollide = false
+	end
+
+	finalSetup(self, Size)
+
+	return self
+end
+
 --[[
 	Map constructor
 
@@ -281,30 +369,26 @@ function map.new(
 ): Map
 	local ObjectMovementEvent = Instance.new("BindableEvent")
 
-	local self: MapStruct = {
-		Image = ExImage.new(BackgroundImage),
-		Objects = {},
-		cam = cam,
-		ObjectMovement = ObjectMovementEvent.Event,
-		ObjectMovementEvent = ObjectMovementEvent,
-		StartPosition = startPosition or Vector2.new(),
-		PlayerSize = playerSize,
-		Connections = {},
-		PlayerIndex = nil,
-	}
-
-	setmetatable(self, { __index = map })
+	local self = setup(
+		tableSetup(
+			ObjectMovementEvent,
+			Size,
+			cam,
+			ExImage.new(BackgroundImage),
+			startPosition,
+			playerSize
+		)
+	)
 
 	if Objects then
 		for _, v in pairs(Objects) do
-			map.AddObject(self, v)
+			self:AddObject(v)
 		end
 	end
 
-	self.Image.ImageInstance.Size = UDim2.fromScale(Size.X, Size.Y)
-	self.Image.ImageInstance.ScaleType = Enum.ScaleType.Fit
+	finalSetup(self, Size)
 
-	return self :: Map
+	return self
 end
 
 return map

@@ -10,8 +10,8 @@ local Physic = {}
 --[=[
 	Check frames collide
 ]=]
-function Physic.CheckCollision(A: Frame, B: Frame): boolean
-	local function Check(a: Frame, b: Frame)
+function Physic.CheckCollision(A: GuiObject, B: GuiObject): boolean
+	local function Check(a: GuiObject, b: GuiObject)
 		return (
 			( -- тут тупо смотрим находится ли верхняя точка self где-то в other
 				(

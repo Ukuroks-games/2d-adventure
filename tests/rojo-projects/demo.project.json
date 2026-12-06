@@ -40,6 +40,12 @@
 								]
 							]
 						}
+					},
+					"Entrace": {
+						"$path": "tests/assets/entrace.rbxm"
+					},
+					"SheeApartment": {
+						"$path": "tests/assets/SheeApartment.rbxm"
 					}
 				},
 				"Dialog": {

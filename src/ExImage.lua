@@ -43,13 +43,16 @@ function ExImage.Clone(self: ExImage): ExImage
 	return c
 end
 
-local function GetResolution(id: string, overrideSize: Vector2?): Vector2?
-	if overrideSize then
-		return overrideSize
-	else
-		
+local function GetResolution(id: Content, overrideSize: Vector2?): Vector2?
+	if not overrideSize then
 		local s, e = pcall(function(...)
-			return AssetService:CreateEditableImageAsync(id).Size
+			local editable = AssetService:CreateEditableImageAsync(id)
+
+			local size = editable.Size
+
+			editable:Destroy()
+
+			return size
 		end)
 
 		if s then
@@ -59,7 +62,7 @@ local function GetResolution(id: string, overrideSize: Vector2?): Vector2?
 		end
 	end
 
-	return nil
+	return overrideSize
 end
 
 --[=[
@@ -67,10 +70,34 @@ end
 ]=]
 function ExImage.SetImage(self: ExImage, id: string, overrideSize: Vector2?)
 	id = "rbxassetid://" .. id
-	
+
 	self.ImageInstance.Image = id
 
-	self.RealSize = GetResolution(id, overrideSize) or Vector2.new()
+	self.RealSize = GetResolution(id, overrideSize)
+		or error("Fail get resolution")
+end
+
+local function setup(
+	ImageInstance: ImageLabel | ImageButton,
+	realSize: Vector2?
+): ExImage
+	local self: ExImageStruct = {
+		RealSize = realSize or (ImageInstance.Image ~= "" and GetResolution(
+			ImageInstance.ImageContent
+		)) or Vector2.new(),
+		ImageInstance = ImageInstance,
+	}
+
+	setmetatable(self, { __index = ExImage })
+
+	return self
+end
+
+function ExImage.fromExists(
+	ImageInstance: ImageLabel | ImageButton,
+	realSize: Vector2?
+): ExImage
+	return setup(ImageInstance, realSize)
 end
 
 --[=[
@@ -89,16 +116,11 @@ function ExImage.new(
 		end
 	end)())
 
-	local _self: ExImageStruct = {
-		RealSize = Vector2.new(),
-		ImageInstance = ImageInstance,
-	}
+	local self = setup(ImageInstance)
 
-	setmetatable(_self, { __index = ExImage })
+	self:SetImage(id, overrideSize)
 
-	_self:SetImage(id, overrideSize)
-
-	return _self
+	return self
 end
 
 return ExImage
