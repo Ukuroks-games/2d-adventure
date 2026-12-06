@@ -1,3 +1,4 @@
+--!strict
 local Calc = require(script.Parent.Calc)
 local stdlib = require(script.Parent.Parent.stdlib)
 
@@ -89,7 +90,7 @@ export type PhysicObjectStruct = {
 
 	TouchedSideMutex: stdlib.Mutex,
 
-	physicImage: Frame,
+	physicImage: GuiObject,
 
 	ImageOffset: Vector2,
 
@@ -553,7 +554,9 @@ function physicObject.Collide(self: PhysicObject, obj: PhysicObject)
 	end
 end
 
-local function setup(self): PhysicObject
+local function setup(self: PhysicObjectStruct): PhysicObject
+	setmetatable(self, { __index = physicObject })
+
 	self.Image.ImageInstance.Parent = self.physicImage
 
 	self.physicImage.BackgroundTransparency = (function()
@@ -564,18 +567,18 @@ local function setup(self): PhysicObject
 		end
 	end)()
 
-	ObjectsRegistry[self.ID] = self
+	ObjectsRegistry[self.ID] = self :: PhysicObject
 
 	self.Touched:Connect(function(obj)
-		physicObject.Collide(self, obj)
+		(self :: PhysicObject):Collide(obj)
 	end)
 
-	return self
+	return self :: PhysicObject
 end
 
 local function tableSetup(
 	Image: ExImage.ExImage,
-	phsyicImage: Frame,
+	physicImage: GuiObject,
 	TouchedEvent: BindableEvent?,
 	canCollide: boolean?,
 	checkingTouchedSize: boolean?,
@@ -586,17 +589,14 @@ local function tableSetup(
 	TransparencyOnFocusedBack: number?,
 	PhysicMode: number?
 ): PhysicObjectStruct
-
-	if not TouchedEvent then
-		TouchedEvent = Instance.new("BindableEvent")
-	end
-
 	--TouchedEvent.Parent = phsyicImage
 
-	local self =  {
-		Touched = TouchedEvent.Event,
-		TouchedEvent = TouchedEvent,
-		physicImage = phsyicImage,
+	local touchEvent = TouchedEvent or Instance.new("BindableEvent")
+
+	local self = {
+		Touched = touchEvent.Event,
+		TouchedEvent = touchEvent,
+		physicImage = physicImage,
 		CanCollide = canCollide or true,
 		TouchedSideMutex = mutex.new(false),
 		TouchedSide = {
@@ -623,7 +623,6 @@ local function tableSetup(
 	physicObject.Id += 1
 
 	return self
-
 end
 
 function physicObject.Clone(self: PhysicObject): PhysicObject
@@ -637,8 +636,25 @@ function physicObject.Clone(self: PhysicObject): PhysicObject
 	return setup(ret)
 end
 
-function physicObject.fromExists(f: Frame): PhysicObject
-	local self = tableSetup(ExImage.fromExists(f:WaitForChild("ImageLabel")), f, nil, nil, nil, nil, f.Parent)
+function physicObject.fromExists(f: GuiObject): PhysicObject
+	local image = f:WaitForChild("ImageLabel")
+	local Parent = f.Parent or error("Wrong Parent")
+
+	local self = tableSetup(
+		ExImage.fromExists(
+			(image:IsA("ImageLabel") or image:IsA("ImageButton")) and image
+				or error("Wrong image")
+		),
+		f,
+		nil,
+		nil,
+		nil,
+		nil,
+		ExImage.fromExists(
+			(Parent:IsA("ImageLabel") or Parent:IsA("ImageButton")) and Parent
+				or error("Wrong Parent")
+		)
+	)
 	return setup(self)
 end
 
@@ -669,8 +685,8 @@ function physicObject.new(
 	PhysicMode: number?
 ): PhysicObject
 	local self = tableSetup(
-	Image,
-	Instance.new("Frame"),
+		Image,
+		Instance.new("Frame"),
 		nil,
 		canCollide,
 		checkingTouchedSize,

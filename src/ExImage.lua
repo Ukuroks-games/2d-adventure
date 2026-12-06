@@ -43,10 +43,8 @@ function ExImage.Clone(self: ExImage): ExImage
 	return c
 end
 
-local function GetResolution(id: string, overrideSize: Vector2?): Vector2?
-	if overrideSize then
-		return overrideSize
-	else
+local function GetResolution(id: Content, overrideSize: Vector2?): Vector2?
+	if not overrideSize then
 		local s, e = pcall(function(...)
 			return AssetService:CreateEditableImageAsync(id).Size
 		end)
@@ -58,7 +56,7 @@ local function GetResolution(id: string, overrideSize: Vector2?): Vector2?
 		end
 	end
 
-	return nil
+	return overrideSize
 end
 
 --[=[
@@ -69,7 +67,8 @@ function ExImage.SetImage(self: ExImage, id: string, overrideSize: Vector2?)
 
 	self.ImageInstance.Image = id
 
-	self.RealSize = GetResolution(id, overrideSize) or Vector2.new()
+	self.RealSize = GetResolution(id, overrideSize)
+		or error("Fail get resolution")
 end
 
 local function setup(
@@ -77,7 +76,7 @@ local function setup(
 	realSize: Vector2?
 )
 	local self: ExImageStruct = {
-		RealSize = realSize or Vector2.new(),
+		RealSize = realSize or GetResolution(ImageInstance.ImageContent),
 		ImageInstance = ImageInstance,
 	}
 

@@ -81,17 +81,18 @@ function Object2d.SetSize(self: Object2d, size: Vector3)
 	end
 	physicObject.SetSize(self, size)
 end
-local function setup(self, AnchorPosition: Vector2, Size: Vector3) : Object2d
-	self.AnchorPosition = AnchorPosition
-	self.Size = Size
 
-	self.Image.ImageInstance.BackgroundTransparency = 1
-
+local function setup(self: physicObject.PhysicObject & Object2dStruct, Size: Vector3, AnchorPosition: Vector2?): Object2d
 	setmetatable(self, {
 		__index = Object2d,
 	})
 
-	return self
+	self.AnchorPosition = AnchorPosition or self:GetCoordinates()
+	self.Size = Size or self:GetSize()
+
+	self.Image.ImageInstance.BackgroundTransparency = 1
+
+	return self :: Object2d
 end
 
 function Object2d.fromExists(
@@ -100,7 +101,7 @@ function Object2d.fromExists(
 	AnchorPosition: Vector2?
 ): Object2d
 	local self = physicObject.fromExists(f)
-	return setup(self, AnchorPosition or self:GetCoordinates(), Size)
+	return setup(self, Size, AnchorPosition)
 end
 
 --[=[
@@ -117,7 +118,7 @@ function Object2d.new(
 ): Object2d
 	local self = physicObject.new(Image, canCollide, CheckTouchedSide, anchored)
 
-	return setup(self, AnchorPosition, Size)
+	return setup(self, Size, AnchorPosition)
 end
 
 return Object2d

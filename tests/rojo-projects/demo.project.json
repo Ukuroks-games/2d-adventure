@@ -43,6 +43,9 @@
 					},
 					"Entrace": {
 						"$path": "tests/demo/entrace.rbxm"
+					},
+					"SheeApartment": {
+						"$path": "tests/demo/SheeApartment.rbxm"
 					}
 				},
 				"Dialog": {

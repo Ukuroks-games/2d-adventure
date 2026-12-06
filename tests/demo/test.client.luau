@@ -40,21 +40,18 @@ local cam = camera2d.new(1)
 
 local changeMap = Object2d.fromExists(
 	GameFrame:WaitForChild("Entrace"):WaitForChild("shee door"),
-	Vector3.new(28, 69, 10),
-	Vector2.new(336, 94)
+	Vector3.new(28, 69, 10)
 )
 
 local shee = Object2d.fromExists(
 
 	GameFrame:WaitForChild("Entrace"):WaitForChild("shee"),
-	Vector3.new(24, 50, 8),
-	Vector2.new(300, 140)
+	Vector3.new(24, 50, 8)
 )
 
 local ChangeBack2 = adventure2d.Object2d.fromExists(
 	GameFrame:WaitForChild("SheeApartment"):WaitForChild("Exit"),
-	Vector3.new(65, 50, 50),
-	Vector2.new(15, 414)
+	Vector3.new(65, 50, 50)
 )
 
 local map1 = map.new(Vector2.new(1, 1), cam, "114575775575709", {
@@ -64,14 +61,9 @@ local map1 = map.new(Vector2.new(1, 1), cam, "114575775575709", {
 		ExImage.new("84486373084684")
 	),
 	changeMap,
-	Object2d.new( -- plant
-		Vector2.new(572, 133),
-		Vector3.new(20, 33, 12),
-		ExImage.new("76560541017161"),
-		false,
-		true,
-		true,
-		true
+	Object2d.fromExists(
+		GameFrame:WaitForChild("Entrace"):WaitForChild("plant"),
+		Vector3.new(20, 33, 12)
 	),
 	shee,
 }, Vector2.new(80, 300), Vector3.new(22, 48, 8))

@@ -204,7 +204,7 @@ function BaseCharacter2d.new(
 	WalkSpeed: CharacterSpeed,
 	Size: Vector3
 ): BaseCharacter2d
-	local PlayerFrame = ExImage.new("")
+	local PlayerFrame = ExImage.new("", nil, Vector2.new(Size.X, Size.Y))
 	PlayerFrame.ImageInstance.BackgroundTransparency = 1
 
 	local self = physicObject.new(PlayerFrame, true, true, false)

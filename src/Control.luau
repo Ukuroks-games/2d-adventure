@@ -219,15 +219,11 @@ function Control.Start(self: Control)
 					)
 						+ (self.DestroyableObjects.Right.State.Value and 1 or 0)
 
-					print("Move", XPos, YPos)
 					Move(XPos, YPos)
 				end)
 
 			self.DestroyableObjects.Gamepad.Called:Connect(function(_: any)
-				Move(
-					GamepadThumbStick1.Value.X,
-					-GamepadThumbStick1.Value.Z
-				)
+				Move(GamepadThumbStick1.Value.X, -GamepadThumbStick1.Value.Z)
 			end)
 
 			-- other

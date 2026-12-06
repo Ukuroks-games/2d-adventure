@@ -113,7 +113,7 @@ function map.SetPlayerPosition(
 )
 	self.Image.ImageInstance.Position = UDim2.fromScale(0, 0)
 	local p = map.CalcPlayerPosition(self, player, pos)
-	print("get", Calc.ReturnPosition(p, self.Image), "from", pos)
+	
 	self.Image.ImageInstance.Position = UDim2.fromOffset(p.X, p.Y)
 end
 
