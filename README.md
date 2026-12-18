@@ -54,3 +54,6 @@ Versioning tends to be as follows:
 
 `C` — Minor changes/bug fixes.
 
+# Start History
+
+[![Star History Chart](https://api.star-history.com/svg?repos=ukuroks-games/2d-adventure&type=Date)](https://star-history.com/#ukuroks-games/2d-adventure&Date)
